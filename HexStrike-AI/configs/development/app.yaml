@@ -1,0 +1,10 @@
+# Development overrides
+environment: development
+debug: true
+log_level: DEBUG
+api_port: 8000
+cors_origins:
+  - "http://localhost:3000"
+  - "http://127.0.0.1:3000"
+enable_tracing: true
+enable_metrics: true

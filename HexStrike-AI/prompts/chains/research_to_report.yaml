@@ -1,0 +1,17 @@
+name: research_to_report
+description: Chain that turns a goal into a research summary, then a structured report.
+version: 1
+steps:
+  - id: plan
+    template: system_default
+    inputs:
+      goal: "$goal"
+  - id: gather
+    template: research_summary
+    inputs:
+      goal: "$goal"
+      context: "$context"
+  - id: write_report
+    template: system_default
+    inputs:
+      goal: "Write a polished report from: $gather.result"

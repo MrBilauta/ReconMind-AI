@@ -1,0 +1,13 @@
+servers:
+  filesystem:
+    class: hexstrike.mcp_servers.filesystem_server:FilesystemMCPServer
+    enabled: true
+    config:
+      root: "./data/sandbox"
+      transport: stdio
+  git:
+    class: hexstrike.mcp_servers.git_server:GitMCPServer
+    enabled: true
+    config:
+      repo_path: "."
+      transport: stdio

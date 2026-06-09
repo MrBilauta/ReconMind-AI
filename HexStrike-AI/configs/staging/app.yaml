@@ -1,0 +1,9 @@
+# Staging overrides
+environment: staging
+debug: false
+log_level: INFO
+api_port: 8000
+cors_origins:
+  - "https://staging.example.com"
+enable_tracing: true
+enable_metrics: true
