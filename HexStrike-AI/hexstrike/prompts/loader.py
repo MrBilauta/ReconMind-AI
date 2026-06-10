@@ -27,11 +27,11 @@ class PromptLoader:
                 return path.read_text(encoding="utf-8")
         raise PromptError(f"Prompt template not found: {name!r}")
 
-    def render(self, name: str, **vars: Any) -> str:
+    def render(self, name: str, **variables: Any) -> str:
         """Load a template and substitute variables."""
         template = self._read(name)
         try:
-            return template.format(**vars)
+            return template.format(**variables)
         except KeyError as exc:
             raise PromptError(f"Missing variable for prompt {name!r}: {exc.args[0]}") from exc
 
@@ -47,6 +47,6 @@ class PromptLoader:
             return {}
 
 
-def load_prompt(name: str, base_dir: str | Path = "prompts/templates", **vars: Any) -> str:
+def load_prompt(name: str, base_dir: str | Path = "prompts/templates", **variables: Any) -> str:
     """Convenience function to load and render a prompt by name."""
-    return PromptLoader(base_dir).render(name, **vars)
+    return PromptLoader(base_dir).render(name, **variables)

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from typing import Type
 
 from hexstrike.mcp_servers.base import MCPServer
 
@@ -13,14 +12,14 @@ logger = logging.getLogger(__name__)
 class MCPRegistry:
     """Tracks MCP server classes and active connections."""
 
-    _classes: dict[str, Type[MCPServer]] = {}
+    _classes: dict[str, type[MCPServer]] = {}
     _instances: dict[str, MCPServer] = {}
 
     @classmethod
     def register_class(cls, name: str | None = None) -> callable:
         """Class-decorator factory that registers an :class:`MCPServer` subclass."""
 
-        def wrap(server_cls: Type[MCPServer]) -> Type[MCPServer]:
+        def wrap(server_cls: type[MCPServer]) -> type[MCPServer]:
             key = name or server_cls.__name__
             cls._classes[key] = server_cls
             logger.debug("Registered MCP server class: %s", key)
@@ -34,7 +33,7 @@ class MCPRegistry:
         logger.info("MCP server added: %s", server.name)
 
     @classmethod
-    def get_class(cls, name: str) -> Type[MCPServer]:
+    def get_class(cls, name: str) -> type[MCPServer]:
         if name not in cls._classes:
             raise KeyError(f"MCP server class not registered: {name!r}")
         return cls._classes[name]
@@ -46,7 +45,7 @@ class MCPRegistry:
         return cls._instances[name]
 
     @classmethod
-    def all_classes(cls) -> dict[str, Type[MCPServer]]:
+    def all_classes(cls) -> dict[str, type[MCPServer]]:
         return dict(cls._classes)
 
     @classmethod
@@ -58,7 +57,7 @@ class MCPRegistry:
         for server in list(cls._instances.values()):
             try:
                 await server.disconnect()
-            except Exception:  # noqa: BLE001
+            except Exception:
                 logger.exception("Error disconnecting MCP server %s", server.name)
         cls._instances.clear()
 

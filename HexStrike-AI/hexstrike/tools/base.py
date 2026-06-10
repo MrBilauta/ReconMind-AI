@@ -65,7 +65,7 @@ class Tool(abc.ABC):
         start = time.perf_counter()
         try:
             result = await self.execute(params, context)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             result = ToolResult(success=False, error=str(exc))
         result.duration_ms = (time.perf_counter() - start) * 1000
         return result

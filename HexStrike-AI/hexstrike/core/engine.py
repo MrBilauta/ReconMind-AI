@@ -43,7 +43,7 @@ class Engine:
             await self.runtime.stop()
             self._started = False
 
-    async def __aenter__(self) -> "Engine":
+    async def __aenter__(self) -> Engine:
         await self.start()
         return self
 

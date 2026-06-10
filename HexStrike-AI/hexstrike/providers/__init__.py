@@ -12,6 +12,8 @@ import logging
 import os
 from pathlib import Path
 
+# Concrete providers — importing them populates the class registry.
+from hexstrike.providers import nvidia  # noqa: F401
 from hexstrike.providers.base import (
     ChatRequest,
     ChatResponse,
@@ -31,13 +33,10 @@ from hexstrike.providers.openai_compat import OpenAICompatProvider
 from hexstrike.providers.registry import ProviderRegistry
 from hexstrike.providers.router import ModelRouter, RoutingEntry
 
-# Concrete providers — importing them populates the class registry.
-from hexstrike.providers import nvidia  # noqa: F401
-
 __all__ = [
+    "DEFAULT_CONFIG_PATH",
     "ChatRequest",
     "ChatResponse",
-    "DEFAULT_CONFIG_PATH",
     "LLMProvider",
     "Message",
     "ModelRouter",
@@ -67,7 +66,7 @@ def _try_autoload() -> ModelRouter | None:
         return None
     try:
         return load_config(DEFAULT_CONFIG_PATH, env=os.environ)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("Auto-load of %s failed", DEFAULT_CONFIG_PATH)
         return None
 

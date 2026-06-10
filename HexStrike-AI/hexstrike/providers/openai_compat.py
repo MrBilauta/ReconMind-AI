@@ -94,7 +94,7 @@ class OpenAICompatProvider(LLMProvider):
         status = response.status_code
         try:
             detail = response.json()
-        except Exception:  # noqa: BLE001
+        except Exception:
             detail = {"text": response.text[:500]}
         msg = f"{self.name} API error {status}: {detail}"
         if status in (401, 403):
@@ -114,7 +114,10 @@ class OpenAICompatProvider(LLMProvider):
         url = "/chat/completions"
         payload = self._payload(request)
         logger.debug("POST %s%s model=%s", self.base_url, url, request.model)
-        response = await client.post(url, json=payload)
+        try:
+            response = await client.post(url, json=payload)
+        except httpx.HTTPError as exc:
+            raise ProviderError(f"HTTP request failed: {exc}") from exc
         self._check_error(response)
         data = response.json()
 

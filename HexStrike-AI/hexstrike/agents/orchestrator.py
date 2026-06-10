@@ -6,8 +6,7 @@ import asyncio
 
 import structlog
 
-from hexstrike.agents.base import Agent, AgentContext, AgentInput, AgentOutput, AgentResult
-from hexstrike.agents.registry import AgentRegistry
+from hexstrike.agents.base import Agent, AgentContext, AgentInput, AgentResult
 
 logger = structlog.get_logger(__name__)
 
@@ -18,7 +17,7 @@ class Orchestrator:
     def __init__(self, agents: list[Agent] | None = None) -> None:
         self.agents: list[Agent] = agents or []
 
-    def add(self, agent: Agent) -> "Orchestrator":
+    def add(self, agent: Agent) -> Orchestrator:
         self.agents.append(agent)
         return self
 

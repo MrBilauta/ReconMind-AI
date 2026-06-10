@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import AsyncIterator
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from hexstrike.api.routes import agents, health, mcp, providers, security_audit, tools
+from hexstrike.api.routes import agents, ai_security, health, mcp, providers, security_audit, tools
 from hexstrike.core.config import get_settings
 from hexstrike.core.engine import Engine
 from hexstrike.core.logging import configure_logging
@@ -67,6 +67,11 @@ def create_app() -> FastAPI:
         security_audit.router,
         prefix=f"{settings.api_prefix}/security-audit",
         tags=["security-audit"],
+    )
+    app.include_router(
+        ai_security.router,
+        prefix=f"{settings.api_prefix}",
+        tags=["ai-security"],
     )
 
     return app

@@ -5,7 +5,6 @@ from __future__ import annotations
 import importlib
 import logging
 import sys
-from typing import Type
 
 from hexstrike.providers.base import LLMProvider
 
@@ -30,14 +29,14 @@ class ProviderRegistry:
     imported (the package ``__init__`` triggers the decorators).
     """
 
-    _classes: dict[str, Type[LLMProvider]] = {}
+    _classes: dict[str, type[LLMProvider]] = {}
     _instances: dict[str, LLMProvider] = {}
 
     @classmethod
     def register(cls, name: str | None = None) -> callable:
         """Class-decorator factory that registers an :class:`LLMProvider` subclass."""
 
-        def wrap(provider_cls: Type[LLMProvider]) -> Type[LLMProvider]:
+        def wrap(provider_cls: type[LLMProvider]) -> type[LLMProvider]:
             key = name or provider_cls.name or provider_cls.__name__.lower()
             if not key or not isinstance(key, str):
                 raise ValueError(f"Invalid provider name: {key!r}")
@@ -60,7 +59,7 @@ class ProviderRegistry:
         return provider
 
     @classmethod
-    def get_class(cls, name: str) -> Type[LLMProvider]:
+    def get_class(cls, name: str) -> type[LLMProvider]:
         if name not in cls._classes:
             raise KeyError(
                 f"Provider class not registered: {name!r}. "
@@ -87,7 +86,7 @@ class ProviderRegistry:
         return instance
 
     @classmethod
-    def all_classes(cls) -> dict[str, Type[LLMProvider]]:
+    def all_classes(cls) -> dict[str, type[LLMProvider]]:
         return dict(cls._classes)
 
     @classmethod
@@ -108,7 +107,7 @@ def _bootstrap_builtin_providers() -> None:
         return
     try:
         importlib.import_module(module_name)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("Failed to import built-in provider module: %s", module_name)
 
 

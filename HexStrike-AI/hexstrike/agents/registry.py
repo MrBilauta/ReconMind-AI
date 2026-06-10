@@ -18,13 +18,13 @@ before :meth:`AgentRegistry.get` is called.
 from __future__ import annotations
 
 import logging
-from typing import Type, Union
+from typing import Union
 
 from hexstrike.agents.base import Agent
 
 logger = logging.getLogger(__name__)
 
-AgentLike = Union[Type[Agent], Agent]
+AgentLike = Union[type[Agent], Agent]
 
 
 class AgentRegistry:
@@ -39,7 +39,7 @@ class AgentRegistry:
         Use as ``@AgentRegistry.register("my_agent")`` or ``@AgentRegistry.register()``.
         """
 
-        def wrap(agent_cls: Type[Agent]) -> Type[Agent]:
+        def wrap(agent_cls: type[Agent]) -> type[Agent]:
             key = name or agent_cls.name or agent_cls.__name__.lower()
             if not key or not isinstance(key, str):
                 raise ValueError(f"Invalid agent name: {key!r}")

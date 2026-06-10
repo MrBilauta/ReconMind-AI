@@ -18,14 +18,14 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import Type, Union
+from typing import Union
 
 from hexstrike.core.config import get_settings
 from hexstrike.tools.base import Tool, ToolContext, ToolResult
 
 logger = logging.getLogger(__name__)
 
-ToolLike = Union[Type[Tool], Tool]
+ToolLike = Union[type[Tool], Tool]
 
 
 class ToolRegistry:
@@ -44,7 +44,7 @@ class ToolRegistry:
     def register(cls, name: str | None = None) -> callable:
         """Class-decorator factory that registers a :class:`Tool` subclass."""
 
-        def wrap(tool_cls: Type[Tool]) -> Type[Tool]:
+        def wrap(tool_cls: type[Tool]) -> type[Tool]:
             key = name or tool_cls.name or tool_cls.__name__.lower()
             if not key or not isinstance(key, str):
                 raise ValueError(f"Invalid tool name: {key!r}")

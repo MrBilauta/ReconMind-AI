@@ -144,7 +144,7 @@ def load_config(
             continue
         try:
             instance = _instantiate_provider(name=name, spec=spec, env=env)
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.exception("Failed to instantiate provider %s", name)
             continue
         ProviderRegistry.register_instance(instance, name=name)

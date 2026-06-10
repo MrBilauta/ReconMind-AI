@@ -66,7 +66,7 @@ class MCPClient:
     def __init__(self, server: MCPServer) -> None:
         self.server = server
 
-    async def __aenter__(self) -> "MCPClient":
+    async def __aenter__(self) -> MCPClient:
         await self.server.connect()
         return self
 
