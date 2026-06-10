@@ -1,0 +1,43 @@
+# Application-wide configuration.
+# Per-environment overrides live in configs/{development,staging,production}/app.yaml.
+
+app:
+  name: hexstrike-ai
+  log_level: INFO
+
+# LLM providers.
+#
+# The "default" entry under providers is the fallback used by the model
+# router when a model name is not qualified with a provider prefix
+# (e.g. "qwen3-coder-480b-a35b-instruct" instead of
+#  "nvidia:qwen3-coder-480b-a35b-instruct").
+providers:
+  default: nvidia
+  nvidia:
+    class: hexstrike.providers.nvidia:NVIDIAProvider
+    enabled: true
+    # API key is read from the NVIDIA_API_KEY env var by default; you
+    # can also set it here for local development (NOT recommended in prod).
+    api_key: null
+    base_url: https://integrate.api.nvidia.com/v1
+    timeout: 60
+    models:
+      qwen3-coder-480b-a35b-instruct: qwen/qwen3-coder-480b-a35b-instruct
+      deepseek-v3: deepseek-ai/deepseek-v3
+      deepseek-r1: deepseek-ai/deepseek-r1
+      llama-3.3-70b-instruct: meta/llama-3.3-70b-instruct
+
+# Model routing table. Aliases here override the default-provider lookup.
+routing:
+  # "code-agent" -> nvidia provider, qwen3-coder upstream id
+  code-agent:
+    provider: nvidia
+    model: qwen3-coder-480b-a35b-instruct
+  # "research-agent" -> nvidia provider, deepseek-v3
+  research-agent:
+    provider: nvidia
+    model: deepseek-v3
+  # "default-llm" -> nvidia provider, llama-3.3-70b
+  default-llm:
+    provider: nvidia
+    model: llama-3.3-70b-instruct

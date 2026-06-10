@@ -33,9 +33,12 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(default_factory=lambda: ["*"])
 
     # LLM Providers
-    default_llm_provider: str = "openai"
+    default_llm_provider: str = "nvidia"
     openai_api_key: str | None = None
     anthropic_api_key: str | None = None
+    nvidia_api_key: str | None = None
+    nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
+    providers_config_path: Path = Path(__file__).resolve().parents[2] / "configs" / "app.yaml"
     llm_timeout_seconds: int = 60
     llm_max_retries: int = 3
 

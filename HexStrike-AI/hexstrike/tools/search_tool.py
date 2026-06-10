@@ -8,7 +8,7 @@ from hexstrike.tools.base import Tool, ToolContext, ToolResult
 from hexstrike.tools.registry import ToolRegistry
 
 
-@ToolRegistry.register
+@ToolRegistry.register("search")
 class SearchTool(Tool):
     """Stub web search tool. Wire to your provider (Brave, Serp, Tavily, etc.)."""
 
@@ -16,8 +16,7 @@ class SearchTool(Tool):
     description = "Search the web for a query and return top results."
 
     async def execute(self, params: dict[str, Any], context: ToolContext) -> ToolResult:
-        query = params.get("query", "")
-        # Real impl: call out to search provider here
+        query = str(params.get("query", ""))
         return ToolResult(
             success=True,
             output={"query": query, "results": [], "note": "stub implementation"},

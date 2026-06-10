@@ -10,7 +10,7 @@ from hexstrike.tools.base import Tool, ToolContext, ToolResult
 from hexstrike.tools.registry import ToolRegistry
 
 
-@ToolRegistry.register
+@ToolRegistry.register("http")
 class HTTPTool(Tool):
     """Performs HTTP GET/POST requests."""
 
@@ -18,9 +18,9 @@ class HTTPTool(Tool):
     description = "Perform HTTP requests (GET or POST) and return the response."
 
     async def execute(self, params: dict[str, Any], context: ToolContext) -> ToolResult:
-        method = params.get("method", "GET").upper()
+        method = str(params.get("method", "GET")).upper()
         url = params["url"]
-        headers = params.get("headers", {})
+        headers = params.get("headers") or {}
         json_body = params.get("json")
 
         async with httpx.AsyncClient(timeout=30.0) as client:

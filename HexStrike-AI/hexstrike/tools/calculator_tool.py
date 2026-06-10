@@ -40,7 +40,7 @@ def _safe_eval(expr: str) -> float | int:
     return _eval(tree)
 
 
-@ToolRegistry.register
+@ToolRegistry.register("calculator")
 class CalculatorTool(Tool):
     """Safely evaluate arithmetic expressions."""
 
@@ -48,7 +48,7 @@ class CalculatorTool(Tool):
     description = "Evaluate a basic arithmetic expression and return the result."
 
     async def execute(self, params: dict[str, Any], context: ToolContext) -> ToolResult:
-        expression = params.get("expression", "")
+        expression = str(params.get("expression", ""))
         try:
             value = _safe_eval(expression)
             return ToolResult(success=True, output={"value": value, "expression": expression})

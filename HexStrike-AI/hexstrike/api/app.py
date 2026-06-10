@@ -8,16 +8,29 @@ from typing import AsyncIterator
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from hexstrike.api.routes import agents, health, mcp, tools
+from hexstrike.api.routes import agents, health, mcp, providers, security_audit, tools
 from hexstrike.core.config import get_settings
 from hexstrike.core.engine import Engine
 from hexstrike.core.logging import configure_logging
+from hexstrike.providers.config import load_config
+from hexstrike.providers.router import ModelRouter
 
 
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     configure_logging(level=settings.log_level, json_output=settings.is_production)
+
+    # Import the package so built-in provider decorators execute even when
+    # callers import registry modules directly.
+    from hexstrike import providers as _providers  # noqa: F401
+
+    # Initialise the model router from configs/app.yaml. This populates the
+    # global ProviderRegistry with live provider *instances* so the
+    # providers HTTP routes can see them.
+    router: ModelRouter = load_config(settings.providers_config_path)
+    app.state.router = router
+
     engine = Engine(settings=settings)
     await engine.start()
     app.state.engine = engine
@@ -49,5 +62,11 @@ def create_app() -> FastAPI:
     app.include_router(agents.router, prefix=f"{settings.api_prefix}/agents", tags=["agents"])
     app.include_router(tools.router, prefix=f"{settings.api_prefix}/tools", tags=["tools"])
     app.include_router(mcp.router, prefix=f"{settings.api_prefix}/mcp", tags=["mcp"])
+    app.include_router(providers.router, prefix=f"{settings.api_prefix}/providers", tags=["providers"])
+    app.include_router(
+        security_audit.router,
+        prefix=f"{settings.api_prefix}/security-audit",
+        tags=["security-audit"],
+    )
 
     return app

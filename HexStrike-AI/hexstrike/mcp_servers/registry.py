@@ -18,6 +18,8 @@ class MCPRegistry:
 
     @classmethod
     def register_class(cls, name: str | None = None) -> callable:
+        """Class-decorator factory that registers an :class:`MCPServer` subclass."""
+
         def wrap(server_cls: Type[MCPServer]) -> Type[MCPServer]:
             key = name or server_cls.__name__
             cls._classes[key] = server_cls
@@ -32,10 +34,20 @@ class MCPRegistry:
         logger.info("MCP server added: %s", server.name)
 
     @classmethod
+    def get_class(cls, name: str) -> Type[MCPServer]:
+        if name not in cls._classes:
+            raise KeyError(f"MCP server class not registered: {name!r}")
+        return cls._classes[name]
+
+    @classmethod
     def get(cls, name: str) -> MCPServer:
         if name not in cls._instances:
             raise KeyError(f"MCP server not connected: {name!r}")
         return cls._instances[name]
+
+    @classmethod
+    def all_classes(cls) -> dict[str, Type[MCPServer]]:
+        return dict(cls._classes)
 
     @classmethod
     def all(cls) -> dict[str, MCPServer]:
@@ -48,4 +60,10 @@ class MCPRegistry:
                 await server.disconnect()
             except Exception:  # noqa: BLE001
                 logger.exception("Error disconnecting MCP server %s", server.name)
+        cls._instances.clear()
+
+    @classmethod
+    def clear(cls) -> None:
+        """Reset both maps (test-only helper)."""
+        cls._classes.clear()
         cls._instances.clear()

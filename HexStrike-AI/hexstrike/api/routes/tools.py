@@ -16,8 +16,8 @@ async def list_tools() -> dict:
 
 
 @router.post("/{name}/invoke")
-async def invoke_tool(name: str, params: dict) -> dict:
+async def invoke_tool(name: str, params: dict | None = None) -> dict:
     if name not in ToolRegistry.all():
         raise HTTPException(status_code=404, detail=f"Tool not found: {name}")
-    result = await ToolRegistry.invoke(name, params, context=ToolContext())
+    result = await ToolRegistry.invoke(name, params or {}, context=ToolContext())
     return result.to_dict()

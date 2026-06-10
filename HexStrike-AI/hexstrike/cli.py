@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from pathlib import Path
 
 import typer
 import uvicorn
@@ -14,6 +15,7 @@ from hexstrike.core.config import get_settings
 from hexstrike.core.logging import configure_logging
 from hexstrike.mcp_servers.registry import MCPRegistry
 from hexstrike.tools.registry import ToolRegistry
+from hexstrike.workflows.security_audit import SecurityAuditRequest, SecurityAuditWorkflow
 
 app = typer.Typer(help="HexStrike AI - production agent framework.")
 console = Console()
@@ -75,9 +77,35 @@ def mcp() -> None:
 @app.command()
 def repl() -> None:
     """Drop into an interactive prompt."""
-    import IPython
+    import importlib
 
-    IPython.start_ipython(argv=[])
+    ipython = importlib.import_module("IPython")
+    ipython.start_ipython(argv=[])
+
+
+@app.command("security-audit")
+def security_audit(
+    source_code_file: Path | None = typer.Option(None, "--file", exists=True, file_okay=True, dir_okay=False),
+    directory: Path | None = typer.Option(None, "--directory", exists=True, file_okay=False, dir_okay=True),
+    git_repository: Path | None = typer.Option(None, "--git-repo", exists=True, file_okay=False, dir_okay=True),
+    output_name: str | None = typer.Option(None, "--output-name"),
+) -> None:
+    """Run the security audit workflow and save a markdown report."""
+
+    async def _run() -> None:
+        workflow = SecurityAuditWorkflow()
+        result = await workflow.run(
+            SecurityAuditRequest(
+                source_code_file=source_code_file,
+                directory=directory,
+                git_repository=git_repository,
+                output_name=output_name,
+            )
+        )
+        console.print(result.report_markdown)
+        console.print(f"[green]Saved report:[/green] {result.report_path}")
+
+    asyncio.run(_run())
 
 
 def cli_entry() -> None:  # pragma: no cover

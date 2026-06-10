@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import abc
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 
@@ -15,11 +15,7 @@ class MCPServerInfo:
     version: str
     transport: str  # "stdio" | "sse" | "websocket" | "http"
     description: str = ""
-    capabilities: list[str] = None  # type: ignore[assignment]
-
-    def __post_init__(self) -> None:
-        if self.capabilities is None:
-            self.capabilities = []
+    capabilities: list[str] = field(default_factory=list)
 
 
 class MCPServer(abc.ABC):
@@ -59,8 +55,8 @@ class MCPServer(abc.ABC):
         return MCPServerInfo(
             name=self.name,
             version=self.version,
-            transport=self.config.get("transport", "stdio"),
-            description=self.config.get("description", ""),
+            transport=str(self.config.get("transport", "stdio")),
+            description=str(self.config.get("description", "")),
         )
 
 
