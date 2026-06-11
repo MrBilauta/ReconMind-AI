@@ -45,6 +45,9 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     router: ModelRouter = load_config(settings.providers_config_path)
     app.state.router = router
 
+    from hexstrike.core.database import init_db
+    init_db()
+
     engine = Engine(settings=settings)
     await engine.start()
     app.state.engine = engine

@@ -73,7 +73,6 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 db_session = scoped_session(SessionLocal)
 
 
-@contextmanager
 def get_db() -> Generator[scoped_session, None, None]:
     """Provide a transactional database context for operations."""
     session = db_session()
