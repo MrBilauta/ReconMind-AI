@@ -47,16 +47,45 @@ class MCPServer(abc.ABC):
     async def list_resources(self) -> list[dict[str, Any]]:
         """Return resources exposed by this server."""
 
+    async def list_prompts(self) -> list[dict[str, Any]]:
+        """Return prompts exposed by this server."""
+        return []
+
+    async def check_health(self) -> dict[str, Any]:
+        """Perform a connection health check and calculate latency."""
+        import time
+        if not self._connected:
+            return {"healthy": False, "latency_ms": 0.0, "details": "Not connected"}
+        
+        start_time = time.perf_counter()
+        try:
+            # Ping by listing tools
+            await self.list_tools()
+            latency = (time.perf_counter() - start_time) * 1000
+            return {"healthy": True, "latency_ms": latency, "details": "Active"}
+        except Exception as e:
+            return {"healthy": False, "latency_ms": 0.0, "details": str(e)}
+
     @property
     def is_connected(self) -> bool:
         return self._connected
 
     def info(self) -> MCPServerInfo:
+        # Determine capabilities based on configuration and class capabilities
+        caps = []
+        if hasattr(self, "list_tools"):
+            caps.append("tools")
+        if hasattr(self, "list_resources"):
+            caps.append("resources")
+        if hasattr(self, "list_prompts"):
+            caps.append("prompts")
+
         return MCPServerInfo(
             name=self.name,
             version=self.version,
             transport=str(self.config.get("transport", "stdio")),
             description=str(self.config.get("description", "")),
+            capabilities=caps,
         )
 
 

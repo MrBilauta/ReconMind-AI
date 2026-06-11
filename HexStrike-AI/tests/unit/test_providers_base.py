@@ -9,7 +9,6 @@ from hexstrike.providers.base import (
     LLMProvider,
     Message,
     ProviderAuthError,
-    ProviderError,
 )
 
 

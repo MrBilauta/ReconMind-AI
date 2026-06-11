@@ -1,0 +1,17 @@
+{
+  "startup": {
+    "upstream_startup_ms": 2292.7356000000145,
+    "current_startup_ms": 104.99440000057803,
+    "fusion_startup_ms": 21.417700001620688
+  },
+  "scan": {
+    "duration_ms": 1110.7166000001598,
+    "findings_count": 18,
+    "memory_used_mb": 11.953125,
+    "analyzed_files": 1
+  },
+  "api": {
+    "fastapi_avg_latency_ms": 3.1636899995646672,
+    "flask_avg_latency_ms": 1065.4989699989528
+  }
+}

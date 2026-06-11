@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import abc
+import time
 from dataclasses import dataclass, field
 from typing import Any
 
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+from hexstrike.agents.memory import SharedMemory
 
 
 class AgentInput(BaseModel):
@@ -34,6 +38,11 @@ class AgentContext:
 
     agent_id: str
     session_id: str
+    project_id: str | None = None
+    workspace_id: str | None = None
+    agent_run_id: str | None = None
+    db: Session | None = None
+    memory: SharedMemory = field(default_factory=SharedMemory)
     metadata: dict[str, Any] = field(default_factory=dict)
 
 

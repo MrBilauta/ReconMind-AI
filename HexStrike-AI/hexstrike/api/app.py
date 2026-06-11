@@ -8,7 +8,21 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from hexstrike.api.routes import agents, ai_security, health, mcp, providers, security_audit, tools
+from hexstrike.api.routes import (
+    agents,
+    ai_security,
+    approvals,
+    audit,
+    evidence,
+    findings,
+    health,
+    intake,
+    mcp,
+    platform,
+    providers,
+    security_audit,
+    tools,
+)
 from hexstrike.core.config import get_settings
 from hexstrike.core.engine import Engine
 from hexstrike.core.logging import configure_logging
@@ -45,7 +59,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
         title="HexStrike AI",
-        version="0.1.0",
+        version="0.2.0",
         description="Production-grade AI agent framework with MCP integration",
         lifespan=_lifespan,
     )
@@ -73,5 +87,42 @@ def create_app() -> FastAPI:
         prefix=f"{settings.api_prefix}",
         tags=["ai-security"],
     )
+    app.include_router(
+        platform.router,
+        prefix=f"{settings.api_prefix}",
+        tags=["platform"],
+    )
+
+    # Phase 2 — Research Assistant platform routes
+    app.include_router(
+        intake.router,
+        prefix=f"{settings.api_prefix}",
+        tags=["intake"],
+    )
+    app.include_router(
+        findings.router,
+        prefix=f"{settings.api_prefix}",
+        tags=["findings"],
+    )
+    app.include_router(
+        evidence.router,
+        prefix=f"{settings.api_prefix}",
+        tags=["evidence"],
+    )
+    app.include_router(
+        approvals.router,
+        prefix=f"{settings.api_prefix}",
+        tags=["approvals"],
+    )
+    app.include_router(
+        audit.router,
+        prefix=f"{settings.api_prefix}",
+        tags=["audit"],
+    )
+
+    from fastapi.middleware.wsgi import WSGIMiddleware
+    from hexstrike.hexstrike_server import app as flask_app
+    app.mount("/flask", WSGIMiddleware(flask_app))
 
     return app
+

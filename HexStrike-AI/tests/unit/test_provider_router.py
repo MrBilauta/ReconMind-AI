@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from typing import Any
 import pytest
 
 from hexstrike.providers.base import ChatRequest, Message
 from hexstrike.providers.nvidia import NVIDIAProvider
 from hexstrike.providers.registry import ProviderRegistry
-from hexstrike.providers.router import ModelRouter, RoutingEntry
+from hexstrike.providers.router import ModelRouter
 
 
 @pytest.fixture(autouse=True)

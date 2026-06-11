@@ -213,6 +213,22 @@ def generate_patch_cmd(
     asyncio.run(_run())
 
 
+@app.command("serve-mcp")
+def serve_mcp(
+    server: str = typer.Option("http://127.0.0.1:8000/flask", "--server", help="HexStrike server API URL"),
+    debug: bool = typer.Option(False, "--debug", help="Enable debug logging"),
+) -> None:
+    """Run the FastMCP client gateway connecting to HexStrike Tools API."""
+    import sys
+    sys.argv = [sys.argv[0]]
+    sys.argv.extend(["--server", server])
+    if debug:
+        sys.argv.append("--debug")
+
+    from hexstrike.hexstrike_mcp import main as mcp_main
+    mcp_main()
+
+
 def cli_entry() -> None:  # pragma: no cover
     app()
 

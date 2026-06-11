@@ -26,8 +26,8 @@ def test_builtin_tools_are_registered() -> None:
 
 
 def test_agent_registry_instantiate_returns_instance() -> None:
-    from hexstrike.agents.research_agent import ResearchAgent
     from hexstrike import agents  # noqa: F401
+    from hexstrike.agents.research_agent import ResearchAgent
 
     instance = AgentRegistry.instantiate("research")
     assert isinstance(instance, ResearchAgent)
@@ -40,6 +40,7 @@ def test_agent_registry_get_unknown_raises() -> None:
 
 def test_tool_registry_invoke_calculator() -> None:
     import asyncio
+
     from hexstrike import tools  # noqa: F401
     from hexstrike.tools.base import ToolContext
 

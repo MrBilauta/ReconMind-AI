@@ -85,6 +85,30 @@ class AgentRegistry:
         return dict(cls._agents)
 
     @classmethod
+    def discover(cls, package_name: str = "hexstrike.agents") -> None:
+        """Dynamically discover and load all agent modules in a package."""
+        import importlib
+        import pkgutil
+
+        try:
+            package = importlib.import_module(package_name)
+        except ImportError as e:
+            logger.error("Failed to import agent package %s: %s", package_name, e)
+            return
+
+        if not hasattr(package, "__path__"):
+            logger.warning("Package %s does not have __path__. Skipping discovery.", package_name)
+            return
+
+        for _, module_name, _ in pkgutil.iter_modules(package.__path__):
+            full_name = f"{package_name}.{module_name}"
+            try:
+                importlib.import_module(full_name)
+                logger.debug("Successfully discovered and loaded module: %s", full_name)
+            except Exception as e:
+                logger.error("Failed to load agent module %s: %s", full_name, e)
+
+    @classmethod
     def clear(cls) -> None:
         """Reset the registry (test-only helper)."""
         cls._agents.clear()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from hexstrike.workflows.engine import WorkflowEngine
 from hexstrike.workflows.security_audit import (
     SecurityAuditFinding,
     SecurityAuditReport,
@@ -14,4 +15,5 @@ __all__ = [
     "SecurityAuditReport",
     "SecurityAuditRequest",
     "SecurityAuditWorkflow",
+    "WorkflowEngine",
 ]

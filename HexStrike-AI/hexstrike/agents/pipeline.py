@@ -43,14 +43,17 @@ class MultiAgentSecurityPipeline:
         targets = shared_context.get("targets", [])
         output_name = shared_context.get("output_name")
 
+        logger.info("pipeline.unified_stage", stage="Target", detail="Initializing input parameters and scan targets")
         logger.info("pipeline.start", session_id=context.session_id, targets_count=len(targets))
 
         # --- PHASE 5 Step 1: ReconAgent ---
+        logger.info("pipeline.unified_stage", stage="Recon", detail="Invoking ReconAgent to map directory and entrypoints")
         logger.info("pipeline.step", agent="recon")
         recon_input = AgentInput(goal="Map files and entrypoints.", context=shared_context)
         recon_res = await self.recon_agent.run(recon_input, context)
 
         # --- PHASE 5 Step 2: ResearchAgent (Static Rules) ---
+        logger.info("pipeline.unified_stage", stage="Discovery", detail="Running static rule heuristics and AST taint analysis")
         logger.info("pipeline.step", agent="research")
         # Run static analysis (AST and Heuristics)
         import asyncio
@@ -98,6 +101,7 @@ class MultiAgentSecurityPipeline:
         )
 
         # --- PHASE 3 & 5 Step 3: CodeAgent (AI Assisted Analysis & Reasoning) ---
+        logger.info("pipeline.unified_stage", stage="Tool Orchestration", detail="Orchestrating model configurations and querying LLM agents")
         logger.info("pipeline.step", agent="code")
         ai_findings = []
 
@@ -176,6 +180,7 @@ class MultiAgentSecurityPipeline:
                 logger.warning("pipeline.code_agent_failed", error=str(e))
 
         # Combine static rule findings with AI findings and deduplicate
+        logger.info("pipeline.unified_stage", stage="Security Analysis", detail="Correlating rule-based static findings with AI reviews and deduplicating results")
         all_findings = self._combine_and_deduplicate(static_findings, ai_findings)
 
         # Enrich findings with AI explanations, secure code alternative, patch, and CVSS
@@ -189,6 +194,8 @@ class MultiAgentSecurityPipeline:
         total_patches = 0
         valid_patches = 0
 
+        logger.info("pipeline.unified_stage", stage="AI Explanation", detail="Generating detailed vulnerability explanations and CVSS vector estimations")
+        logger.info("pipeline.unified_stage", stage="Patch Generation", detail="Generating code fixes and unified diff patches, verifying compilation gates")
         for f in all_findings:
             source_code = ""
             filename = f.source_file or "app.py"
@@ -279,6 +286,10 @@ class MultiAgentSecurityPipeline:
             shared_context["ai_summary"] = ai_summary
 
         # --- PHASE 5 Step 4: ReportAgent ---
+        logger.info("pipeline.unified_stage", stage="Risk Scoring", detail="Computing overall security posture risk score (0-100)")
+        logger.info("pipeline.unified_stage", stage="SARIF", detail="Formatting scan results to standard SARIF v2.1.0 JSON format")
+        logger.info("pipeline.unified_stage", stage="HTML Dashboard", detail="Generating interactive responsive slate-dark HTML dashboard")
+        logger.info("pipeline.unified_stage", stage="Executive Report", detail="Compiling final markdown security report and executive summary")
         logger.info("pipeline.step", agent="report")
         shared_context["findings"] = all_findings
         shared_context["targets"] = targets

@@ -56,6 +56,7 @@ class Settings(BaseSettings):
     logs_dir: Path = Path("logs")
     reports_dir: Path = Path("reports/outputs")
     prompts_dir: Path = Path("prompts/templates")
+    database_url: str = Field(default="sqlite:///hexstrike.db")
 
     # Observability
     enable_tracing: bool = False

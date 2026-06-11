@@ -57,3 +57,30 @@ async def call_server_tool(name: str, tool: str, arguments: dict | None = None) 
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return {"result": await server.call_tool(tool, arguments or {})}
+
+
+@router.get("/{name}/health")
+async def check_server_health(name: str) -> dict:
+    try:
+        server = MCPRegistry.get(name)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return await server.check_health()
+
+
+@router.get("/{name}/prompts")
+async def list_server_prompts(name: str) -> dict:
+    try:
+        server = MCPRegistry.get(name)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {"server": name, "prompts": await server.list_prompts()}
+
+
+@router.get("/{name}/resources")
+async def list_server_resources(name: str) -> dict:
+    try:
+        server = MCPRegistry.get(name)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {"server": name, "resources": await server.list_resources()}

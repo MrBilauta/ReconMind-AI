@@ -14,7 +14,11 @@ from hexstrike.agents import (
     research_agent,  # noqa: F401
 )
 from hexstrike.agents.base import Agent, AgentContext, AgentInput, AgentOutput, AgentResult
+from hexstrike.agents.memory import SharedMemory
 from hexstrike.agents.registry import AgentRegistry
+
+# Trigger dynamic auto-discovery
+AgentRegistry.discover()
 
 __all__ = [
     "Agent",
@@ -23,4 +27,5 @@ __all__ = [
     "AgentOutput",
     "AgentRegistry",
     "AgentResult",
+    "SharedMemory",
 ]
